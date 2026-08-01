@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CA Inter Revision Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f2233;
+    --ink-2:#183950;
+    --paper:#FBF7EC;
+    --paper-2:#F4EEDD;
+    --line:#e2d9bd;
+    --ink-text:#20303c;
+    --ink-soft:#8b8367;
+    --brass:#c19a3f;
+    --brass-deep:#9c7a2c;
+    --green:#3f6d50;
+    --green-soft:#e7efe6;
+    --rust:#9a4a34;
+    --shadow: 0 18px 40px rgba(6,14,22,.38);
+    --shadow-sm: 0 6px 16px rgba(6,14,22,.18);
+    --radius: 16px;
+    --radius-sm: 9px;
+    --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family: var(--font-body);
+    color: var(--ink-text);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #1a3b52 0%, transparent 55%),
+      radial-gradient(1000px 700px at 110% 10%, #12324a 0%, transparent 50%),
+      linear-gradient(180deg, var(--ink) 0%, #0b1a27 100%);
+    background-attachment: fixed;
+    padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 24px);
+  }
+
+  .wrap{ max-width: 780px; margin: 0 auto; }
+
+  .masthead{
+    text-align:center;
+    color:#f2ead5;
+    margin-bottom: 28px;
+  }
+  .masthead .kicker{
+    font-family: var(--font-mono);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: #c9b98a;
+    margin: 0 0 10px;
+  }
+  .masthead h1{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(28px, 4.2vw, 40px);
+    margin: 0 0 6px;
+    letter-spacing: .01em;
+  }
+  .masthead p{
+    margin:0;
+    color:#a9b8c4;
+    font-size: 14px;
+  }
+
+  .ledger{
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    border: 1px solid rgba(255,255,255,.06);
+  }
+
+  /* ---------- Home: subject index ---------- */
+  .index-header{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding: 22px 26px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .index-header h2{
+    font-family: var(--font-display);
+    font-weight:600;
+    font-size: 20px;
+    margin:0;
+    color: var(--ink-2);
+  }
+  .index-header span{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing:.08em;
+  }
+
+  .subject-row{
+    display:flex; align-items:center; gap:16px;
+    padding: 16px 26px;
+    border-bottom: 1px solid var(--line);
+    cursor:pointer;
+    background: transparent;
+    transition: background .18s ease;
+  }
+  .subject-row:last-child{ border-bottom:none; }
+  .subject-row:hover{ background: var(--paper-2); }
+  .subject-row:focus-visible{ outline: 2px solid var(--brass-deep); outline-offset: -2px; }
+
+  .subject-main{ flex:1; min-width:0; }
+  .subject-code{
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--brass-deep);
+    margin: 0 0 3px;
+  }
+  .subject-name{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--ink-text);
+    margin:0;
+  }
+  .subject-sub{
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .ring{
+    --pct: 0;
+    width: 46px; height:46px;
+    border-radius: 50%;
+    flex: none;
+    background: conic-gradient(var(--brass) calc(var(--pct) * 1%), var(--line) 0);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .ring::after{
+    content:"";
+    position:absolute; inset:4px;
+    background: var(--paper);
+    border-radius:50%;
+  }
+  .ring b{
+    position:relative; z-index:1;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+  .subject-row:hover .ring::after{ background: var(--paper-2); }
+
+  .chev{ color: var(--ink-soft); font-size: 16px; flex:none; }
+
+  /* ---------- Subject page ---------- */
+  .subject-header{
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .back-link{
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: .06em;
+    background:none; border:none; cursor:pointer;
+    color: var(--brass-deep);
+    padding: 0; margin-bottom: 14px;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .back-link:hover{ text-decoration: underline; }
+
+  .subject-header .subject-code{ margin-bottom:4px; }
+  .subject-header h2{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: clamp(22px, 3vw, 28px);
+    margin: 0 0 14px;
+    color: var(--ink-text);
+  }
+
+  .progress-line{ display:flex; align-items:center; gap:12px; }
+  .progress-track{
+    flex:1; height:8px; border-radius: 6px;
+    background: var(--line);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; border-radius:6px;
+    background: linear-gradient(90deg, var(--brass-deep), var(--brass));
+    transition: width .4s ease;
+  }
+  .progress-label{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  /* ---------- Daily target card ---------- */
+  .target-card{
+    margin: 20px 26px 4px;
+    padding: 16px 18px 18px;
+    background: var(--paper-2);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .target-label{
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing:.12em;
+    text-transform: uppercase;
+    color: var(--brass-deep);
+    margin: 0 0 10px;
+  }
+  .target-row{
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .target-row input[type="text"]{
+    flex:1; min-width: 180px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-text);
+  }
+  .target-row input[type="text"]:focus-visible,
+  .target-row input[type="text"]:focus{
+    outline: 2px solid var(--brass-deep);
+    outline-offset: 1px;
+  }
+  .btn{
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn:focus-visible{ outline: 2px solid var(--ink-2); outline-offset: 2px; }
+  .btn-save{
+    background: var(--ink-2); color: #f7f2e2;
+  }
+  .btn-save:hover{ box-shadow: var(--shadow-sm); }
+  .btn-reset{
+    background: transparent;
+    color: var(--rust);
+    border: 1px solid var(--rust);
+  }
+  .btn-reset:hover{ background: rgba(154,74,52,.08); }
+  .target-saved-note{
+    margin: 8px 2px 0;
+    font-size: 11.5px;
+    color: var(--green);
+    font-family: var(--font-mono);
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .target-saved-note.show{ opacity: 1; }
+  .target-current{
+    margin: 10px 2px 0;
+    font-size: 13px;
+    color: var(--ink-text);
+  }
+  .target-current em{
+    font-style: normal;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Chapter list ---------- */
+  .chapters{ padding: 6px 26px 26px; }
+  .group-label{
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing:.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 22px 2px 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .group-label:first-child{ border-top: none; padding-top:0; margin-top:18px; }
+
+  .section-divider{
+    display:flex; align-items:center; gap:10px;
+    margin: 26px 0 6px;
+  }
+  .section-divider::before, .section-divider::after{
+    content:""; flex:1; height:1px; background: var(--line);
+  }
+  .section-divider span{
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .chapter-row{
+    display:flex; align-items:flex-start; gap:12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .chapter-row:last-child{ border-bottom: none; }
+  .chapter-row.entering{ opacity:0; transform: translateY(-6px); }
+
+  .check{
+    flex: none;
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    border: 1.6px solid var(--ink-soft);
+    background: var(--paper);
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    margin-top: 1px;
+    position: relative;
+  }
+  .check:focus-visible{ outline: 2px solid var(--brass-deep); outline-offset: 2px; }
+  .check svg{
+    width: 14px; height: 14px;
+    stroke: var(--green);
+    stroke-width: 2.6;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+  }
+  .check.checked{ border-color: var(--green); background: var(--green-soft); }
+  .check.checked svg{ stroke-dashoffset: 0; transition: stroke-dashoffset .28s ease; }
+
+  .chapter-num{
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--brass-deep);
+    width: 22px; flex:none;
+    padding-top: 2px;
+  }
+
+  .chapter-main{ flex:1; min-width:0; }
+  .chapter-title{
+    font-size: 14.5px;
+    color: var(--ink-text);
+    line-height: 1.4;
+  }
+  .chapter-row.done .chapter-title{
+    color: var(--ink-soft);
+    text-decoration: line-through;
+    text-decoration-color: rgba(139,131,103,.6);
+  }
+  .chapter-row.done .chapter-num{ color: var(--ink-soft); }
+
+  .folder-toggle{
+    display:flex; align-items:center; gap:8px;
+    cursor:pointer; user-select:none;
+  }
+  .folder-frac{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 2px 9px;
+    flex: none;
+  }
+  .folder-caret{
+    color: var(--ink-soft);
+    font-size: 12px;
+    transition: transform .18s ease;
+    flex:none;
+  }
+  .folder-caret.open{ transform: rotate(90deg); }
+
+  .sub-list{
+    margin: 10px 0 2px 34px;
+    padding-left: 14px;
+    border-left: 2px solid var(--line);
+    display: grid;
+    gap: 8px;
+  }
+  .sub-row{
+    display:flex; align-items:center; gap:10px;
+  }
+  .sub-check{
+    width:18px; height:18px; border-radius:4px;
+    border: 1.4px solid var(--ink-soft);
+    background: var(--paper);
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    flex:none;
+  }
+  .sub-check.checked{ border-color: var(--green); background: var(--green-soft); }
+  .sub-check svg{ width:11px; height:11px; stroke: var(--green); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:16; stroke-dashoffset:16; }
+  .sub-check.checked svg{ stroke-dashoffset:0; transition: stroke-dashoffset .22s ease; }
+  .sub-title{ font-size: 13px; color: var(--ink-text); }
+  .sub-row.done .sub-title{ color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(139,131,103,.6); }
+
+  .empty-note{
+    text-align:center;
+    padding: 30px 10px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-family: var(--font-mono);
+  }
+
+  footer.sig{
+    text-align:center;
+    margin-top: 22px;
+    color: #7f93a2;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .08em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 480px){
+    .index-header, .subject-header, .target-card, .chapters{ padding-left:16px; padding-right:16px; }
+    .target-card{ margin-left:16px; margin-right:16px; }
+    .subject-row{ padding-left:16px; padding-right:16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="masthead">
+      <p class="kicker">ICAI New Scheme &middot; Applicable May 2026 Onwards</p>
+      <h1>CA Inter Revision Tracker</h1>
+      <p>Papers 1&ndash;6 &middot; kept as eight working ledgers</p>
+    </div>
+    <div class="ledger" id="app"></div>
+    <footer class="sig">Progress is saved on this device only</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ DATA ============ */
+  var AS_LIST = [
+    ["as1","AS 1: Disclosure of Accounting Policies"],
+    ["as2","AS 2: Valuation of Inventories"],
+    ["as3","AS 3: Cash Flow Statements"],
+    ["as4","AS 4: Contingencies and Events Occurring After the Balance Sheet Date"],
+    ["as5","AS 5: Net Profit or Loss for the Period, Prior Period Items and Changes in Accounting Policies"],
+    ["as7","AS 7: Construction Contracts"],
+    ["as9","AS 9: Revenue Recognition"],
+    ["as10","AS 10: Property, Plant and Equipment"],
+    ["as11","AS 11: The Effects of Changes in Foreign Exchange Rates"],
+    ["as12","AS 12: Accounting for Government Grants"],
+    ["as13","AS 13: Accounting for Investments"],
+    ["as14","AS 14: Accounting for Amalgamations"],
+    ["as15","AS 15: Employee Benefits"],
+    ["as16","AS 16: Borrowing Costs"],
+    ["as17","AS 17: Segment Reporting"],
+    ["as18","AS 18: Related Party Disclosures"],
+    ["as19","AS 19: Leases"],
+    ["as20","AS 20: Earnings Per Share"],
+    ["as21","AS 21: Consolidated Financial Statements"],
+    ["as22","AS 22: Accounting for Taxes on Income"],
+    ["as23","AS 23: Accounting for Investments in Associates in Consolidated Financial Statements"],
+    ["as24","AS 24: Discontinuing Operations"],
+    ["as25","AS 25: Interim Financial Reporting"],
+    ["as26","AS 26: Intangible Assets"],
+    ["as27","AS 27: Financial Reporting of Interests in Joint Ventures"],
+    ["as28","AS 28: Impairment of Assets"],
+    ["as29","AS 29: Provisions, Contingent Liabilities and Contingent Assets"]
+  ].map(function(x){ return { id:x[0], title:x[1] }; });
+
+  function ch(id, title){ return { id:id, title:title }; }
+  function chGroup(id, title, group){ return { id:id, title:title, group:group }; }
+
+  var SUBJECTS = [
+    {
+      id:"p1", code:"Paper 1", name:"Advanced Accounting",
+      sub:"Group I", chapters:[
+        ch("p1-1","Introduction to Accounting Standards"),
+        ch("p1-2","Framework for Preparation and Presentation of Financial Statements"),
+        ch("p1-3","Applicability of Accounting Standards"),
+        { id:"p1-as", title:"Accounting Standards", folder:true, subs: AS_LIST },
+        ch("p1-4","Financial Statements of Companies"),
+        ch("p1-5","Buyback of Securities"),
+        ch("p1-6","Amalgamation of Companies"),
+        ch("p1-7","Internal Reconstruction"),
+        ch("p1-8","Accounting for Branches including Foreign Branches")
+      ]
+    },
+    {
+      id:"p2", code:"Paper 2", name:"Corporate and Other Laws",
+      sub:"Group I", chapters:[
+        chGroup("p2-1","Preliminary","Part I &middot; Company Law &amp; LLP Law"),
+        ch("p2-2","Incorporation of Company and Matters Incidental Thereto"),
+        ch("p2-3","Prospectus and Allotment of Securities"),
+        ch("p2-4","Share Capital and Debentures"),
+        ch("p2-5","Acceptance of Deposits by Companies"),
+        ch("p2-6","Registration of Charges"),
+        ch("p2-7","Management &amp; Administration"),
+        ch("p2-8","Declaration and Payment of Dividend"),
+        ch("p2-9","Accounts of Companies"),
+        ch("p2-10","Audit and Auditors"),
+        ch("p2-11","Companies Incorporated Outside India"),
+        ch("p2-12","The Limited Liability Partnership Act, 2008"),
+        chGroup("p2-13","The General Clauses Act, 1897","Part II &middot; Other Laws"),
+        ch("p2-14","Interpretation of Statutes"),
+        ch("p2-15","The Foreign Exchange Management Act, 1999")
+      ]
+    },
+    {
+      id:"p3a", code:"Paper 3 &middot; Sec A", name:"Income Tax Law",
+      sub:"Group I", chapters:[
+        ch("p3a-1","Basic Concepts"),
+        ch("p3a-2","Residence and Scope of Total Income"),
+        ch("p3a-3","Heads of Income &ndash; Salaries"),
+        ch("p3a-4","Heads of Income &ndash; Income from House Property"),
+        ch("p3a-5","Heads of Income &ndash; Profits and Gains of Business or Profession"),
+        ch("p3a-6","Heads of Income &ndash; Capital Gains"),
+        ch("p3a-7","Heads of Income &ndash; Income from Other Sources"),
+        ch("p3a-8","Income of Other Persons included in Assessee's Total Income"),
+        ch("p3a-9","Aggregation of Income, Set-Off and Carry Forward of Losses"),
+        ch("p3a-10","Deductions from Gross Total Income"),
+        ch("p3a-11","Advance Tax, Tax Deduction at Source and Tax Collection at Source"),
+        ch("p3a-12","Provisions for Filing Return of Income and Self-Assessment"),
+        ch("p3a-13","Income Tax Liability &ndash; Computation and Optimisation")
+      ]
+    },
+    {
+      id:"p3b", code:"Paper 3 &middot; Sec B", name:"Goods and Services Tax",
+      sub:"Group I", chapters:[
+        ch("p3b-1","GST in India &ndash; An Introduction"),
+        ch("p3b-2","Supply under GST"),
+        ch("p3b-3","Charge of GST"),
+        ch("p3b-4","Place of Supply"),
+        ch("p3b-5","Exemptions from GST"),
+        ch("p3b-6","Time of Supply"),
+        ch("p3b-7","Value of Supply"),
+        ch("p3b-8","Input Tax Credit"),
+        ch("p3b-9","Registration"),
+        ch("p3b-10","Tax Invoice; Credit and Debit Notes"),
+        ch("p3b-11","Accounts and Records"),
+        ch("p3b-12","E-Way Bill"),
+        ch("p3b-13","Payment of Tax"),
+        ch("p3b-14","Tax Deduction at Source and Collection of Tax at Source"),
+        ch("p3b-15","Returns")
+      ]
+    },
+    {
+      id:"p4", code:"Paper 4", name:"Cost and Management Accounting",
+      sub:"Group II", chapters:[
+        ch("p4-1","Introduction to Cost and Management Accounting"),
+        ch("p4-2","Material Cost"),
+        ch("p4-3","Employee Cost and Direct Expenses"),
+        ch("p4-4","Overheads &ndash; Absorption Costing Method"),
+        ch("p4-5","Activity Based Costing"),
+        ch("p4-6","Cost Sheet"),
+        ch("p4-7","Cost Accounting Systems"),
+        ch("p4-8","Unit &amp; Batch Costing"),
+        ch("p4-9","Job Costing"),
+        ch("p4-10","Process &amp; Operation Costing"),
+        ch("p4-11","Joint Products and By-Products"),
+        ch("p4-12","Service Costing"),
+        ch("p4-13","Standard Costing"),
+        ch("p4-14","Marginal Costing"),
+        ch("p4-15","Budgets and Budgetary Control")
+      ]
+    },
+    {
+      id:"p5", code:"Paper 5", name:"Auditing and Ethics",
+      sub:"Group II", chapters:[
+        ch("p5-1","Nature, Objective and Scope of Audit"),
+        ch("p5-2","Audit Strategy, Audit Planning and Audit Programme"),
+        ch("p5-3","Risk Assessment and Internal Control"),
+        ch("p5-4","Audit Evidence"),
+        ch("p5-5","Audit of Items of Financial Statements"),
+        ch("p5-6","Audit Documentation"),
+        ch("p5-7","Completion and Review"),
+        ch("p5-8","Audit Report"),
+        ch("p5-9","Special Features of Audit of Different Types of Entities"),
+        ch("p5-10","Audit of Banks"),
+        ch("p5-11","Ethics and Terms of Audit Engagements")
+      ]
+    },
+    {
+      id:"p6a", code:"Paper 6 &middot; Sec A", name:"Financial Management",
+      sub:"Group II", chapters:[
+        ch("p6a-1","Scope and Objectives of Financial Management"),
+        ch("p6a-2","Types of Financing"),
+        ch("p6a-3","Financial Analysis and Planning &ndash; Ratio Analysis"),
+        ch("p6a-4","Cost of Capital"),
+        ch("p6a-5","Financing Decisions &ndash; Capital Structure"),
+        ch("p6a-6","Financing Decisions &ndash; Leverages"),
+        ch("p6a-7","Investment Decisions"),
+        ch("p6a-8","Dividend Decision"),
+        ch("p6a-9","Management of Working Capital")
+      ]
+    },
+    {
+      id:"p6b", code:"Paper 6 &middot; Sec B", name:"Strategic Management",
+      sub:"Group II", chapters:[
+        ch("p6b-1","Introduction to Strategic Management"),
+        ch("p6b-2","Strategic Analysis: External Environment"),
+        ch("p6b-3","Strategic Analysis: Internal Environment"),
+        ch("p6b-4","Strategic Choices"),
+        ch("p6b-5","Strategy Implementation and Evaluation")
+      ]
+    }
+  ];
+
+  /* ============ STORAGE ============ */
+  var PREFIX = "caTracker_v1_";
+
+  function loadState(subjectId){
+    try{
+      var raw = localStorage.getItem(PREFIX + subjectId);
+      if(!raw) return { completed:{}, target:"" };
+      var parsed = JSON.parse(raw);
+      return { completed: parsed.completed || {}, target: parsed.target || "" };
+    }catch(e){
+      return { completed:{}, target:"" };
+    }
+  }
+
+  function saveState(subjectId, state){
+    try{
+      localStorage.setItem(PREFIX + subjectId, JSON.stringify(state));
+    }catch(e){ /* storage unavailable — fail silently */ }
+  }
+
+  /* ============ PROGRESS HELPERS ============ */
+  function isDone(chapter, state){
+    if(chapter.folder){
+      return chapter.subs.every(function(s){ return !!state.completed[s.id]; });
+    }
+    return !!state.completed[chapter.id];
+  }
+
+  function folderCount(chapter, state){
+    var done = chapter.subs.filter(function(s){ return !!state.completed[s.id]; }).length;
+    return { done: done, total: chapter.subs.length };
+  }
+
+  function subjectProgress(subject, state){
+    var total = subject.chapters.length;
+    var done = subject.chapters.filter(function(c){ return isDone(c, state); }).length;
+    return { done: done, total: total, pct: total ? Math.round((done/total)*100) : 0 };
+  }
+
+  /* ============ APP STATE ============ */
+  var app = document.getElementById("app");
+  var currentSubjectId = null;
+  var expandedFolders = {};
+
+  function go(subjectId){
+    currentSubjectId = subjectId;
+    expandedFolders = {};
+    render();
+    window.scrollTo({ top:0, behavior: "smooth" });
+  }
+
+  function goHome(){
+    currentSubjectId = null;
+    render();
+    window.scrollTo({ top:0, behavior: "smooth" });
+  }
+
+  /* ============ RENDER: HOME ============ */
+  function renderHome(){
+    var rows = SUBJECTS.map(function(subj){
+      var state = loadState(subj.id);
+      var prog = subjectProgress(subj, state);
+      return (
+        '<div class="subject-row" tabindex="0" role="button" data-goto="'+subj.id+'" aria-label="Open '+subj.name+'">' +
+          '<div class="subject-main">' +
+            '<p class="subject-code">'+subj.code+' &middot; '+subj.sub+'</p>' +
+            '<p class="subject-name">'+subj.name+'</p>' +
+            '<p class="subject-sub">'+prog.done+' of '+prog.total+' chapters closed</p>' +
+          '</div>' +
+          '<div class="ring" style="--pct:'+prog.pct+'"><b>'+prog.pct+'%</b></div>' +
+          '<span class="chev">&rsaquo;</span>' +
+        '</div>'
+      );
+    }).join("");
+
+    app.innerHTML =
+      '<div class="index-header"><h2>Subject Index</h2><span>8 LEDGERS</span></div>' +
+      rows;
+
+    Array.prototype.forEach.call(app.querySelectorAll("[data-goto]"), function(el){
+      el.addEventListener("click", function(){ go(el.getAttribute("data-goto")); });
+      el.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(el.getAttribute("data-goto")); }
+      });
+    });
+  }
+
+  /* ============ RENDER: SUBJECT PAGE ============ */
+  function checkIcon(){
+    return '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6"/></svg>';
+  }
+
+  function renderChapterRow(chapter, index, state, done){
+    if(chapter.folder){
+      var fc = folderCount(chapter, state);
+      var isOpen = !!expandedFolders[chapter.id];
+      var subsHtml = chapter.subs.map(function(s){
+        var sd = !!state.completed[s.id];
+        return (
+          '<div class="sub-row '+(sd?'done':'')+'">' +
+            '<button class="sub-check '+(sd?'checked':'')+'" data-subtoggle="'+chapter.id+'|'+s.id+'" aria-label="'+s.title+'">'+checkIcon()+'</button>' +
+            '<span class="sub-title">'+s.title+'</span>' +
+          '</div>'
+        );
+      }).join("");
+
+      return (
+        '<div class="chapter-row '+(done?'done':'')+'" data-row="'+chapter.id+'">' +
+          '<span class="chapter-num">'+String(index+1).padStart(2,"0")+'</span>' +
+          '<div class="chapter-main">' +
+            '<div class="folder-toggle" data-foldertoggle="'+chapter.id+'">' +
+              '<span class="folder-caret '+(isOpen?'open':'')+'">&rsaquo;</span>' +
+              '<span class="chapter-title">'+chapter.title+'</span>' +
+              '<span class="folder-frac">'+fc.done+' / '+fc.total+'</span>' +
+            '</div>' +
+            (isOpen ? '<div class="sub-list">'+subsHtml+'</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="chapter-row '+(done?'done':'')+'" data-row="'+chapter.id+'">' +
+        '<button class="check '+(done?'checked':'')+'" data-toggle="'+chapter.id+'" aria-label="Mark '+chapter.title+' complete">'+checkIcon()+'</button>' +
+        '<span class="chapter-num">'+String(index+1).padStart(2,"0")+'</span>' +
+        '<div class="chapter-main"><span class="chapter-title">'+chapter.title+'</span></div>' +
+      '</div>'
+    );
+  }
+
+  function renderSubject(){
+    var subject = SUBJECTS.filter(function(s){ return s.id === currentSubjectId; })[0];
+    if(!subject){ goHome(); return; }
+    var state = loadState(subject.id);
+    var prog = subjectProgress(subject, state);
+
+    var pending = [];
+    var completed = [];
+    subject.chapters.forEach(function(c){
+      (isDone(c, state) ? completed : pending).push(c);
+    });
+
+    var groupBuffer = null;
+    function rowsFor(list, offsetForNumbering){
+      return list.map(function(chapter){
+        var idx = subject.chapters.indexOf(chapter);
+        var groupHtml = "";
+        if(chapter.group){
+          groupHtml = '<p class="group-label">'+chapter.group+'</p>';
+        }
+        return groupHtml + renderChapterRow(chapter, idx, state, completed.indexOf(chapter) !== -1);
+      }).join("");
+    }
+
+    var pendingHtml = pending.length
+      ? rowsFor(pending)
+      : '<p class="empty-note">Every chapter in this subject is closed. Well revised.</p>';
+
+    var completedHtml = completed.length
+      ? '<div class="section-divider"><span>Closed Entries</span></div>' + rowsFor(completed)
+      : "";
+
+    app.innerHTML =
+      '<div class="subject-header">' +
+        '<button class="back-link" data-home="1">&larr; Ledger Index</button>' +
+        '<p class="subject-code">'+subject.code+' &middot; '+subject.sub+'</p>' +
+        '<h2>'+subject.name+'</h2>' +
+        '<div class="progress-line">' +
+          '<div class="progress-track"><div class="progress-fill" style="width:'+prog.pct+'%"></div></div>' +
+          '<span class="progress-label">'+prog.done+' / '+prog.total+' &middot; '+prog.pct+'%</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="target-card">' +
+        '<p class="target-label">Today&rsquo;s Target</p>' +
+        '<div class="target-row">' +
+          '<input type="text" id="targetInput" placeholder="e.g. Finish Employee Cost + start Overheads" value="'+(state.target || "").replace(/"/g,"&quot;")+'" />' +
+          '<button class="btn btn-save" data-savetarget="1">Save</button>' +
+          '<button class="btn btn-reset" data-resettarget="1">Reset</button>' +
+        '</div>' +
+        '<p class="target-saved-note" id="savedNote">Saved for '+subject.code+' only</p>' +
+      '</div>' +
+
+      '<div class="chapters">' + pendingHtml + completedHtml + '</div>';
+
+    // events: home
+    app.querySelector("[data-home]").addEventListener("click", goHome);
+
+    // events: leaf checkbox toggle
+    Array.prototype.forEach.call(app.querySelectorAll("[data-toggle]"), function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-toggle");
+        var row = btn.closest(".chapter-row");
+        var s = loadState(subject.id);
+        s.completed[id] = !s.completed[id];
+        saveState(subject.id, s);
+        if(row) row.classList.add("entering");
+        renderSubject();
+      });
+    });
+
+    // events: sub checkbox toggle (inside AS folder)
+    Array.prototype.forEach.call(app.querySelectorAll("[data-subtoggle]"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var parts = btn.getAttribute("data-subtoggle").split("|");
+        var s = loadState(subject.id);
+        s.completed[parts[1]] = !s.completed[parts[1]];
+        saveState(subject.id, s);
+        expandedFolders[parts[0]] = true;
+        renderSubject();
+      });
+    });
+
+    // events: folder expand/collapse
+    Array.prototype.forEach.call(app.querySelectorAll("[data-foldertoggle]"), function(el){
+      el.addEventListener("click", function(){
+        var id = el.getAttribute("data-foldertoggle");
+        expandedFolders[id] = !expandedFolders[id];
+        renderSubject();
+      });
+    });
+
+    // events: target save
+    app.querySelector("[data-savetarget]").addEventListener("click", function(){
+      var val = document.getElementById("targetInput").value;
+      var s = loadState(subject.id);
+      s.target = val;
+      saveState(subject.id, s);
+      var note = document.getElementById("savedNote");
+      note.classList.add("show");
+      setTimeout(function(){ note.classList.remove("show"); }, 1800);
+    });
+
+    // events: target reset (only this subject)
+    app.querySelector("[data-resettarget]").addEventListener("click", function(){
+      var ok = window.confirm("Reset today's target for "+subject.name+" only? Other subjects are not affected.");
+      if(!ok) return;
+      var s = loadState(subject.id);
+      s.target = "";
+      saveState(subject.id, s);
+      document.getElementById("targetInput").value = "";
+      var note = document.getElementById("savedNote");
+      note.textContent = "Target cleared for "+subject.code+" only";
+      note.classList.add("show");
+      setTimeout(function(){
+        note.classList.remove("show");
+        note.textContent = "Saved for "+subject.code+" only";
+      }, 1800);
+    });
+  }
+
+  function render(){
+    if(currentSubjectId){ renderSubject(); }
+    else{ renderHome(); }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
